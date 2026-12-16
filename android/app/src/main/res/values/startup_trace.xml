@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Whether MainActivity accepts the radicaldex_startup_trace intent extra.
+         Off in release builds: another app could otherwise turn on the startup
+         measurement. -->
+    <bool name="startup_trace_allowed">false</bool>
+</resources>

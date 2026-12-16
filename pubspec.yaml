@@ -1,0 +1,81 @@
+name: radicaldex
+description: "Pokedex of Pokemon Radical Red"
+publish_to: 'none'
+version: 4.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # SVG
+  flutter_svg: ^2.5.1
+
+  # Material Speed dial
+  flutter_speed_dial: ^8.0.0
+
+  # Logs
+  sentry_flutter: ^10.7.0
+  sentry_dio: ^10.7.0
+
+  # Routing
+  go_router: ^18.2.0
+
+  # HTTP request
+  dio: ^5.11.1
+
+  # Local database
+  hive_ce_flutter: ^2.6.2
+  path_provider: ^2.1.6
+
+  material_ui: ^1.13.0
+  cryptography: ^2.9.0
+  file_picker: ^13.6.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+  # Custom app icon
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/logo.png"
+  adaptive_icon_background: "#241c20"
+  adaptive_icon_foreground: "assets/logo_foreground.png"
+  adaptive_icon_monochrome: "assets/logo_monochrome.png"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+  - assets/sort.svg
+  - assets/filter.svg
+  - assets/pokeball.svg
+  - assets/swords.svg
+  - assets/logo.png
+  - assets/trainer_move_types/
+  - assets/licenses/
+
+  fonts:
+  - family: RadicalDexSymbols
+    fonts:
+      - asset: fonts/RadicalDexSymbols.ttf
+  - family: Nunito
+    fonts:
+      - asset: fonts/Nunito-Light.ttf
+        weight: 300
+      - asset: fonts/Nunito-Regular.ttf
+        weight: 400
+      - asset: fonts/Nunito-Medium.ttf
+        weight: 500
+      - asset: fonts/Nunito-SemiBold.ttf
+        weight: 600
+      - asset: fonts/Nunito-Bold.ttf
+        weight: 700
+      - asset: fonts/Nunito-ExtraBold.ttf
+        weight: 800

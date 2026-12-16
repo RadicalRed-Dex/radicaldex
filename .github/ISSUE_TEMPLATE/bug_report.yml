@@ -1,0 +1,58 @@
+name: Bug report
+description: Something is wrong or missing in the app.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        Please do not attach your `.sav` file or any game ROM.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown on the release you installed, for example 1.2.0.
+    validations:
+      required: true
+  - type: input
+    id: catalog-version
+    attributes:
+      label: Radical Red version shown in the menu
+      description: The small badge next to "RadicalDex" at the top of the menu, for example v4.1.
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Pixel 8, Android 15
+    validations:
+      required: true
+  - type: dropdown
+    id: save
+    attributes:
+      label: Is a save file imported?
+      options:
+        - "No"
+        - "Yes"
+        - "Yes, with a randomizer"
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. Drag images here.

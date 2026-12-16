@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue
+    url: https://github.com/RadicalRed-Dex/radicaldex/security/advisories/new
+    about: Report a vulnerability privately, not in a public issue.
+  - name: Pokémon Radical Red itself
+    url: https://www.reddit.com/r/pokemonradicalred/
+    about: Questions about the game, not this app, belong to the game's community.

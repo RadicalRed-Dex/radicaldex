@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier. The settings and caught Pokémon (Hive, in
+     app_flutter) are backed up. The catalog files of Application Support
+     (catalog.json, catalog.meta.json and the .pending, .pages and .invalid-
+     files) are not: the
+     app downloads and verifies the catalog again after a restore. -->
+<full-backup-content>
+    <exclude domain="file" path="." />
+</full-backup-content>
