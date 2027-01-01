@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,9 @@ import 'package:radicaldex/screens/home.dart';
 import 'package:radicaldex/services/api.dart';
 import 'package:radicaldex/services/area_catalog.dart';
 import 'package:radicaldex/services/catalog_store.dart';
+import 'package:radicaldex/services/imported_save.dart';
 import 'package:radicaldex/services/pokedex_forms.dart';
+import 'package:radicaldex/services/save_file.dart';
 import 'package:radicaldex/services/trainer_dex.dart';
 import 'package:radicaldex/widgets/custom_drawer.dart';
 import 'package:radicaldex/widgets/area_trainer_tile.dart';
@@ -27,6 +30,7 @@ import 'package:radicaldex/services/settings.dart';
 import 'package:radicaldex/models/display_options.dart';
 
 import 'support/catalog_builder.dart';
+import 'support/save_builder.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -216,6 +220,55 @@ void main() {
           );
         }
       }
+    },
+  );
+
+  test(
+    'prepared trainer lists follow the imported species randomizer',
+    () async {
+      final payload = trainerDexPayload();
+      payload['randomizer'] = jsonDecode(
+        File('test/fixtures/randomizer.json').readAsStringSync(),
+      );
+      await prepare(catalogOf(payload), DexCategories.trainers);
+      await store.open(useStartupPage: true);
+      expect(store.startupPage?.trainers, isNotNull);
+      await store.ensureCatalogLoaded();
+
+      final data = store.getDexData();
+      const mode = GameMode.normal;
+      List<int> sprites(TrainerDexCatalog catalog, int trainerId) => catalog
+          .entries
+          .expand((entry) => entry.battle.sequence)
+          .expand((battle) => battle.trainers)
+          .firstWhere((trainer) => trainer.id == trainerId)
+          .pokemon
+          .map((member) => member.displaySpeciesId)
+          .toList();
+
+      final original = (await store.prepareTrainerList(data, mode))!;
+      final save = SaveBuilder()..setFlag(SaveFlags.speciesRandomizer);
+      await ImportedSave.import(save.build(), 'species.sav');
+
+      expect(store.preparedTrainerList(data, mode), isNull);
+      final randomized = (await store.prepareTrainerList(data, mode))!;
+      final detail = TrainerDexCatalog.fromData(data, mode: mode);
+      expect(sprites(randomized, 2), isNot(sprites(original, 2)));
+      expect(sprites(randomized, 2), sprites(detail, 2));
+      // Brock, Lass Anne and Gentleman Komodo keep their original teams.
+      for (final id in [414, 4, 5]) {
+        expect(sprites(randomized, id), sprites(original, id));
+      }
+
+      await ImportedSave.setApplyRandomizers(false);
+      expect(store.preparedTrainerList(data, mode), same(original));
+      await ImportedSave.setApplyRandomizers(true);
+      expect(store.preparedTrainerList(data, mode), same(randomized));
+
+      await Hive.close();
+      await store.open(useStartupPage: true);
+      expect(store.startupPage, isNull);
+      expect(store.isCatalogLoaded, isTrue);
     },
   );
 

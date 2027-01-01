@@ -15,6 +15,7 @@ import 'package:radicaldex/services/catalog_cache.dart';
 import 'package:radicaldex/services/area_catalog.dart';
 import 'package:radicaldex/services/area_trainers.dart';
 import 'package:radicaldex/services/pokedex_forms.dart';
+import 'package:radicaldex/services/randomizer.dart';
 import 'package:radicaldex/services/startup_trace.dart';
 import 'package:radicaldex/services/trainer_dex.dart';
 
@@ -61,6 +62,7 @@ typedef _TrainerListRequest = ({
   JsonMap? json,
   Uint8List? sprites,
   GameMode mode,
+  SaveRandomizer? randomizer,
 });
 
 const _format = 7;
@@ -108,25 +110,28 @@ Future<bool> prepareStartupPages(String path, int revision) => compute(
 ///
 /// When [path] is given, the catalog file at [path] must hold [data]. The
 /// worker then reads the page cache next to it, or the file itself, so the
-/// JSON tree of [data] is not copied to it.
+/// JSON tree of [data] is not copied to it. A randomized list is built from
+/// the full catalog because the disk cache stores the original teams.
 Future<TrainerDexCatalog> prepareTrainerList(
   DexData data, {
   required String? path,
   required int revision,
   required GameMode mode,
+  SaveRandomizer? randomizer,
 }) async {
   final rows = await compute(_loadTrainerList, (
     cache: path == null ? null : (path: path, revision: revision),
     json: path == null ? data.source.json : null,
     sprites: path == null ? data.source.sprites.bytes : null,
     mode: mode,
+    randomizer: randomizer,
   ), debugLabel: 'Prepare Radical Dex trainer list');
   return TrainerDexCatalog.preview(data, mode, rows.entries, rows.titles);
 }
 
 Future<_TrainerListRows> _loadTrainerList(_TrainerListRequest request) async {
   final source = request.cache;
-  if (source != null) {
+  if (source != null && request.randomizer == null) {
     try {
       final cache = await _PageFile.open(source);
       if (cache != null) {
@@ -145,7 +150,11 @@ Future<_TrainerListRows> _loadTrainerList(_TrainerListRequest request) async {
     final json? => DexData.fromJson(json, SpritePack(request.sprites!)),
     null => await readCatalogFile(source!.path),
   };
-  final catalog = TrainerDexCatalog.fromData(data, mode: request.mode);
+  final catalog = TrainerDexCatalog.withRandomizer(
+    data,
+    mode: request.mode,
+    randomizer: request.randomizer,
+  );
   return (
     entries: catalog.entries,
     titles: {

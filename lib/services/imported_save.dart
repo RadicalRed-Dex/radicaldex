@@ -15,6 +15,15 @@ abstract final class ImportedSave {
       Settings.isOpen &&
       Settings.flag(SettingKey.applySaveRandomizers, defaultValue: true);
 
+  /// Whether the save enables a species randomizer that may affect the
+  /// catalog. Available before the full catalog and its tables are loaded.
+  static bool get hasSpeciesRandomizer {
+    if (!applyRandomizers) return false;
+    final summary = load()?.summary;
+    return summary != null &&
+        (summary.speciesRandomizer || summary.scaledRandomizer);
+  }
+
   /// Turns the randomizers of the imported save on or off in the catalog.
   static Future<void> setApplyRandomizers(bool enabled) =>
       Settings.setFlag(SettingKey.applySaveRandomizers, enabled);

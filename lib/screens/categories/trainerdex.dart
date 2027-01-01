@@ -6,6 +6,7 @@ import 'package:radicaldex/router/links.dart';
 import 'package:radicaldex/models/dex_data.dart';
 import 'package:radicaldex/services/catalog_store.dart';
 import 'package:radicaldex/services/frame_probe.dart';
+import 'package:radicaldex/services/randomizer.dart';
 import 'package:radicaldex/services/trainer_dex.dart';
 import 'package:radicaldex/widgets/area_chapter_header.dart';
 import 'package:radicaldex/widgets/area_tile.dart';
@@ -192,6 +193,8 @@ class _TrainerDexPageState extends State<TrainerDexPage>
       Settings.listenable([
         ...Settings.gameModeKeys,
         SettingKey.showAllTrainers,
+        SettingKey.importedSave,
+        SettingKey.applySaveRandomizers,
       ]),
       if (widget.data == null && CatalogStore().isCatalogLoaded)
         CatalogStore().catalogListenable,
@@ -201,7 +204,10 @@ class _TrainerDexPageState extends State<TrainerDexPage>
       final mode = Settings.gameMode;
       final data = widget.data ?? db.tryGetDexData();
       final prepared = widget.prepared;
-      final ready = prepared?.mode == mode
+      final canUsePreview =
+          prepared?.mode == mode &&
+          (data == null || SaveRandomizer.current(data)?.speciesPool == null);
+      final ready = canUsePreview
           ? prepared
           : data == null
           ? null

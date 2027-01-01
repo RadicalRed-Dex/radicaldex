@@ -11,6 +11,8 @@ import 'package:radicaldex/models/game_mode.dart';
 import 'package:radicaldex/services/area_catalog.dart';
 import 'package:radicaldex/services/catalog_cache.dart';
 import 'package:radicaldex/services/catalog_metadata.dart';
+import 'package:radicaldex/services/imported_save.dart';
+import 'package:radicaldex/services/randomizer.dart';
 import 'package:radicaldex/services/startup_page_cache.dart' as page_cache;
 import 'package:radicaldex/services/startup_trace.dart';
 import 'package:radicaldex/services/trainer_dex.dart';
@@ -118,7 +120,9 @@ class CatalogStore {
         DexCategories.areas => page_cache.StartupSection.areas,
         _ => null,
       };
-      if (section != null) {
+      if (section != null &&
+          (section != page_cache.StartupSection.trainers ||
+              !ImportedSave.hasSpeciesRandomizer)) {
         startupPage = await StartupTrace.measureAsync(
           'bootstrap.page_cache_read',
           () => page_cache.readStartupPage(
@@ -166,18 +170,26 @@ class CatalogStore {
 
   /// Returns the trainer list already prepared for [data] in [mode], or
   /// `null`.
-  TrainerDexCatalog? preparedTrainerList(DexData data, GameMode mode) =>
-      _trainerLists(data)[mode]?.ready;
+  TrainerDexCatalog? preparedTrainerList(DexData data, GameMode mode) {
+    final signature = _trainerListRandomizer(data)?.signature;
+    return _trainerLists(data)[(mode, signature)]?.ready;
+  }
+
+  static SaveRandomizer? _trainerListRandomizer(DexData data) {
+    final randomizer = SaveRandomizer.current(data);
+    return randomizer?.speciesPool == null ? null : randomizer;
+  }
 
   /// Prepares, in a background isolate, the trainer list of [data] for
   /// [mode].
   ///
   /// Returns `null` when the startup page cache is disabled. Concurrent calls
-  /// for the same mode share one load.
+  /// for the same mode and randomizer share one load.
   Future<TrainerDexCatalog?>? prepareTrainerList(DexData data, GameMode mode) {
     if (!startupPageCacheEnabled || data.source.isPartial) return null;
+    final randomizer = _trainerListRandomizer(data);
     final loads = _trainerLists(data);
-    return loads.putIfAbsent(mode, () {
+    return loads.putIfAbsent((mode, randomizer?.signature), () {
       // The worker reads catalog.json itself rather than receive the JSON
       // tree, whose copy would block this thread.
       final path =
@@ -193,6 +205,7 @@ class CatalogStore {
               path: path,
               revision: catalogRevision,
               mode: mode,
+              randomizer: randomizer,
             )
             .then(
               (catalog) => path == null || identical(data, tryGetDexData())
@@ -203,15 +216,15 @@ class CatalogStore {
     }).future;
   }
 
-  static const _trainerListsView = ViewKey<Map<GameMode, _TrainerListLoad>>(
-    'trainer list loads',
-  );
+  static const _trainerListsView =
+      ViewKey<Map<(GameMode, Object?), _TrainerListLoad>>('trainer list loads');
   static const _areaListsView = ViewKey<Map<GameMode, AreaList>>(
     'prepared area lists',
   );
 
-  static Map<GameMode, _TrainerListLoad> _trainerLists(DexData data) =>
-      data.views.of(_trainerListsView, () => <GameMode, _TrainerListLoad>{});
+  static Map<(GameMode, Object?), _TrainerListLoad> _trainerLists(
+    DexData data,
+  ) => data.views.of(_trainerListsView, () => {});
 
   static Map<GameMode, AreaList> _preparedAreaLists(DexData data) =>
       data.views.of(_areaListsView, () => <GameMode, AreaList>{});

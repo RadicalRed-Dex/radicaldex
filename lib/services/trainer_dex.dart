@@ -209,14 +209,23 @@ class TrainerDexCatalog {
   factory TrainerDexCatalog.fromData(
     DexData data, {
     GameMode mode = GameMode.normal,
-  }) {
-    final randomizer = SaveRandomizer.current(data);
-    return data.views.of(
-      _view,
-      () => TrainerDexCatalog._(data, mode, randomizer: randomizer),
-      (mode, randomizer?.signature),
-    );
-  }
+  }) => TrainerDexCatalog.withRandomizer(
+    data,
+    mode: mode,
+    randomizer: SaveRandomizer.current(data),
+  );
+
+  /// Builds the same projection with an explicit save randomizer, including
+  /// in background isolates where the settings box is closed.
+  factory TrainerDexCatalog.withRandomizer(
+    DexData data, {
+    required GameMode mode,
+    required SaveRandomizer? randomizer,
+  }) => data.views.of(
+    _view,
+    () => TrainerDexCatalog._(data, mode, randomizer: randomizer),
+    (mode, randomizer?.signature),
+  );
 
   /// Returns the entries of one area, from the cached catalog when available.
   static Iterable<TrainerDexEntry> entriesForArea(
